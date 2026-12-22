@@ -2,10 +2,12 @@
 ; tick = 1/4 a scl period
 ; Pins: scl (open-drain, idles high)
 ;        sda (open-drain, idles high)
+; tx_fifo: (addr<<1) | 0
 
 Main:
     SET   bytes, 2      ; one address byte, one data byte
     LOAD  tx_data, tx_fifo
+    RESYNC full
     WAIT  2             ; at 100 kHz, need 2 ticks to cover hold time of 4.0 µs 
     SET   sda, 0        ; start protocol
     WAIT  2             

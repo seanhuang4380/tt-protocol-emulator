@@ -16,7 +16,7 @@ Receive must sample in the middle of each bit, requiring the tick generator to r
 
 Chosen Option: One shared generator since only one program runs at a time anyway. 
 
-### Consequences
+## Consequences
 
 * Bytes that arrive while sending are missed.
 
@@ -46,7 +46,7 @@ Chosen Option: DNE instruction for comparison with a lower value (i.e. 0), requi
 
 # 3. I2C has separate write and read programs
 
-* **Status:** Proposed 
+* **Status:** Accepted 
 * **Date:** 2026-12-18
 
 ## Context
@@ -63,8 +63,33 @@ Host must support read/write and switch between two branches
 
 Chosen option: Separate write and read programs to save memory and allow ease of adding additional programs later. 
 
-### Consequences
+## Consequences
 
-* Pros: No need to check the last bit of the first byte.
-        No extra memory for the command byte and extra program.
+* Pro: No need to check the last bit of the first byte.
+* Pro: No extra memory for the command byte and extra program.
 * Con: Switching between read and write programs cost time.
+
+
+# 4.  Host pushes R/W bit to bit 0 of addr
+
+* **Status:** Accepted 
+* **Date:** 2026-12-21
+
+## Context
+
+After the 7 bit address, a R/W bit is written to inform the slave which operation was chosen. Either the host writes the bit (by concatenating it with the addr bits) or the program inserts the bit. 
+
+## Options
+
+* Host pushes the whole byte to addr (7 address bits + R/W bit) 
+* Program inserts the R/W bit 
+
+## Decision
+
+Chosen Option: Host pushes R/W bit to bit 0 of addr since this requires fewer instructions and keeps the read/write address phase code consistent. The host is a controlled test, so the protection provided by the other option is unnecessary.
+
+## Consequences
+
+* Pro: Fewer lines and cleaner code.
+* Con: The chip can't catch the host pushing the wrong R/W bit.
+* Con: The host must push (addr << 1) | R/W
