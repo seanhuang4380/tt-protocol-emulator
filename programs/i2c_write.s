@@ -17,8 +17,8 @@ Bit:
     SENDM sda, tx_data    ; copies MSB bit from tx_data into sda, then shift left 
     WAIT  1
     SET   scl, 1
-Stretch1:
-    NE    scl, 1, Stretch1
+StretchBit:
+    NE    scl, 1, StretchBit
     RESYNC full              ; slave may release at any time, so reset baud generator 
     WAIT  2                  ; high phase = low phase = 2 ticks
     SET   scl, 0
@@ -27,8 +27,8 @@ Stretch1:
     SET   sda, 1
     WAIT  1
     SET   scl, 1
-Stretch2:
-    NE    scl, 1, Stretch2
+StretchACK:
+    NE    scl, 1, StretchACK
     RESYNC full 
     WAIT  2
     NE    sda, 0, Stop      ; check ack bit
@@ -40,8 +40,8 @@ Stop:
     SET   sda, 0
     WAIT  1
     SET   scl, 1
-Stretch3:
-    NE    scl, 1, Stretch3
+StretchStop:
+    NE    scl, 1, StretchStop
     RESYNC full 
     WAIT  2
     SET   sda, 1
